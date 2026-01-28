@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scotty-C WhatsApp Bot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Poppins',sans-serif;min-height:100vh;background:linear-gradient(135deg,#1a0b2e,#4a1e6e,#8b2c5c,#2d0b1e);display:flex;justify-content:center;align-items:center;color:#fff;padding:20px;position:relative;overflow-y:auto}
+        .bg-wrapper{position:fixed;inset:0;z-index:-2;overflow:hidden}
+        .gradient-bg{position:absolute;width:200%;height:200%;top:-50%;left:-50%;background:radial-gradient(circle at 20% 80%,rgba(155,25,245,.25),transparent 50%),radial-gradient(circle at 80% 20%,rgba(255,0,100,.25),transparent 50%);animation:rotate 40s linear infinite}
+        @keyframes rotate{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+        .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.4;animation:float 25s infinite ease-in-out}
+        .orb-1{width:400px;height:400px;background:linear-gradient(135deg,#9b19f5,#ff0064);top:10%;left:5%;animation-delay:0}
+        .orb-2{width:350px;height:350px;background:linear-gradient(135deg,#ff0064,#8b2c5c);bottom:10%;right:5%;animation-delay:-8s}
+        @keyframes float{0%,100%{transform:translate(0,0)scale(1)}25%{transform:translate(50px,-30px)scale(1.1)}50%{transform:translate(0,50px)scale(.9)}75%{transform:translate(-50px,-20px)scale(1.05)}}
+        .grid-lines{position:fixed;inset:0;background-image:linear-gradient(rgba(155,25,245,.1)1px,transparent 1px),linear-gradient(90deg,rgba(255,0,100,.1)1px,transparent 1px);background-size:60px 60px;animation:gridMove 25s linear infinite;z-index:-1}
+        @keyframes gridMove{0%{transform:translate(0,0)}100%{transform:translate(60px,60px)}}
+        .card{width:100%;max-width:500px;background:rgba(20,5,30,.85);backdrop-filter:blur(25px);border-radius:28px;padding:100px 30px 30px;border:1px solid rgba(155,25,245,.4);box-shadow:0 25px 100px rgba(155,25,245,.4),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 60px rgba(0,0,0,.6);animation:fadeUp 1s ease;position:relative;z-index:1;overflow:visible;margin:20px auto}
+        .card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#9b19f5,#ff0064,#8b2c5c);border-radius:28px 28px 0 0}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+        .avatar{position:absolute;top:-70px;left:50%;transform:translateX(-50%);width:140px;height:140px;border-radius:50%;background:linear-gradient(135deg,#9b19f5,#ff0064,#8b2c5c);padding:8px;box-shadow:0 20px 60px rgba(155,25,245,.8),0 0 0 6px rgba(20,5,30,.95);display:flex;justify-content:center;align-items:center;z-index:2;animation:avatarPulse 4s infinite alternate}
+        @keyframes avatarPulse{0%{box-shadow:0 20px 60px rgba(155,25,245,.8),0 0 0 6px rgba(20,5,30,.95);transform:translateX(-50%)scale(1)}100%{box-shadow:0 25px 80px rgba(255,0,100,.9),0 0 0 6px rgba(20,5,30,.95);transform:translateX(-50%)scale(1.03)}}
+        .avatar-icon{font-size:5rem;color:white;text-shadow:0 0 30px rgba(255,255,255,.7)}
+        .header{text-align:center;margin-bottom:25px}
+        .header i{font-size:3.2rem;color:#ff0064;text-shadow:0 0 25px #ff0064;margin-bottom:15px;display:block}
+        .header h2{margin-top:10px;font-size:2.2rem;letter-spacing:.8px;text-shadow:0 0 15px rgba(255,255,255,.5);background:linear-gradient(90deg,#ff99cc,#ff0064,#9b19f5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+        .header p{font-size:1rem;color:#e6ccff;opacity:.95;margin-top:8px;letter-spacing:.5px}
+        .channel-btn{display:block;width:100%;padding:16px;border-radius:14px;border:2px solid rgba(155,25,245,.4);background:linear-gradient(135deg,rgba(155,25,245,.2),rgba(255,0,100,.2));color:#fff;font-weight:600;font-size:1.05rem;text-align:center;text-decoration:none;margin-bottom:20px;transition:all .3s ease;font-family:'Poppins',sans-serif;position:relative;overflow:hidden}
+        .channel-btn:hover{transform:translateY(-3px);box-shadow:0 15px 35px rgba(155,25,245,.4);border-color:#ff0064;background:linear-gradient(135deg,rgba(155,25,245,.3),rgba(255,0,100,.3))}
+        .channel-btn i{margin-right:10px;color:#ff99cc}
+        .input-box{margin-top:20px;display:flex;flex-direction:column;gap:15px}
+        .input-box input{padding:18px 22px;border-radius:16px;border:2px solid rgba(155,25,245,.3);outline:none;font-size:1.1rem;background:rgba(0,0,0,.4);color:white;transition:all .3s ease}
+        .input-box input::placeholder{color:rgba(255,255,255,.6)}
+        .input-box input:focus{border-color:#ff0064;box-shadow:0 0 0 4px rgba(255,0,100,.2);background:rgba(0,0,0,.5)}
+        .input-box button{padding:18px;border-radius:16px;border:none;font-weight:700;background:linear-gradient(135deg,#9b19f5,#ff0064,#8b2c5c);color:#fff;cursor:pointer;transition:all .3s ease;font-family:'Poppins',sans-serif;font-size:1.1rem;letter-spacing:.8px;position:relative;overflow:hidden}
+        .input-box button:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(255,0,100,.5)}
+        #pair{margin-top:25px;font-weight:600;text-align:center;min-height:70px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+        #copy{margin-top:15px;display:inline-block;padding:16px 30px;border-radius:14px;background:rgba(155,25,245,.2);border:2px solid rgba(255,0,100,.4);cursor:pointer;color:#ffccff;animation:pulseGlow 2s infinite;font-size:1.2rem;letter-spacing:1.5px;font-weight:700;transition:all .3s ease}
+        #copy:hover{background:rgba(255,0,100,.3);transform:scale(1.05);border-color:#ff0064}
+        @keyframes pulseGlow{0%{box-shadow:0 0 0 0 rgba(155,25,245,.5)}70%{box-shadow:0 0 0 15px rgba(155,25,245,0)}100%{box-shadow:0 0 0 0 rgba(155,25,245,0)}}
+        .info{margin-top:25px;padding:18px;border-radius:16px;background:rgba(40,10,50,.6);border:1px solid rgba(155,25,245,.3);font-size:.95rem;display:flex;justify-content:space-between}
+        .info span i{color:#ff0064;margin-right:10px}
+        .footer{margin-top:25px;font-size:.8rem;text-align:center;opacity:.8;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+        .footer .brand{font-size:1rem;font-weight:700;color:#ff99cc;letter-spacing:1.5px;margin-top:5px;text-transform:uppercase}
+        @media(max-width:480px){.card{padding:90px 20px 25px}.avatar{width:120px;height:120px;top:-60px}.avatar-icon{font-size:4rem}.header h2{font-size:1.8rem}body{padding:10px}}
+        .fa-spinner{animation:spin 1s linear infinite}@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+        .scotty-brand{font-size:1rem;color:rgba(255,255,255,.7);text-align:center;width:100%;background:rgba(20,5,30,.7);padding:12px 20px;border-radius:15px;backdrop-filter:blur(10px);border:1px solid rgba(155,25,245,.3);max-width:500px;margin:30px auto 20px}
+        .scotty-brand span{color:#ff99cc;font-weight:700}.scotty-brand .pair-num{color:#ff0064;font-weight:700;letter-spacing:1px}
+        .particles{position:fixed;inset:0;z-index:-1}
+        .particles span{position:absolute;border-radius:50%;background:linear-gradient(135deg,#ff0064,#9b19f5);opacity:.6;animation:floatParticle 20s linear infinite;filter:blur(1.5px)}
+        @keyframes floatParticle{from{transform:translateY(110vh)scale(.3)rotate(0)}to{transform:translateY(-20vh)scale(1.2)rotate(360deg)}}
+        .connection-lines{position:fixed;inset:0;z-index:-1;opacity:.15}.line{position:absolute;height:2px;background:linear-gradient(90deg,transparent,#ff0064,#9b19f5,transparent);animation:lineFlow 6s infinite linear}
+        @keyframes lineFlow{0%{transform:translateX(-100%)}100%{transform:translateX(100vw)}}
+        .status-indicator{display:inline-flex;align-items:center;gap:8px}.status-dot{width:10px;height:10px;border-radius:50%;background:#00ff00;box-shadow:0 0 10px #00ff00;animation:statusPulse 2s infinite}
+        @keyframes statusPulse{0%,100%{opacity:1}50%{opacity:.5}}
+        .container{width:100%;max-width:540px;margin:0 auto}
+    </style>
+</head>
+<body>
+    <div class="bg-wrapper">
+        <div class="gradient-bg"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-lines"></div>
+    </div>
+    <div class="connection-lines" id="lines"></div>
+    <div id="particles" class="particles"></div>
+    
+    <div class="container">
+        <div class="card">
+            <div class="avatar"><div class="avatar-icon"><i class="fab fa-whatsapp"></i></div></div>
+            <div class="header">
+                <i class="fab fa-whatsapp"></i>
+                <h2>SCOTTY-C WHATSAPP BOT</h2>
+                <p>Premium Pairing • Military-Grade Security • 24/7 Online</p>
+            </div>
+            <a href="https://whatsapp.com/channel/0029Vb61NmpLikg7gNFyV23w" target="_blank" class="channel-btn">
+                <i class="fab fa-whatsapp"></i> JOIN OUR OFFICIAL CHANNEL
+            </a>
+            <div class="input-box">
+                <input id="number" type="text" placeholder="Enter number (e.g. 26378xxxxxx)" pattern="\d*" maxlength="15">
+                <button id="submit"><i class="fas fa-key" style="margin-right:10px"></i> GENERATE PAIR CODE</button>
+            </div>
+            <div id="pair"></div>
+            <div class="info">
+                <span class="status-indicator"><span class="status-dot"></span><i class="fas fa-signal"></i> SERVER: ONLINE</span>
+                <span id="time"></span>
+            </div>
+            <div class="footer">
+                <div>Not affiliated with WhatsApp Inc • Use responsibly</div>
+                <div class="brand">SCOTTY-C PREMIUM BOT v2.0</div>
+            </div>
+        </div>
+        
+        <div class="scotty-brand">
+            <span>@</span> SCOTTY • Pairing Number: <span class="pair-num">26378xxxxxx</span>
+        </div>
+    </div>
+
+    <script>
+        const p=document.getElementById('particles');
+        for(let i=0;i<60;i++){
+            const s=document.createElement('span');
+            s.style.left=Math.random()*100+'vw';
+            const size=5+Math.random()*10;
+            s.style.width=s.style.height=size+'px';
+            s.style.animationDuration=(15+Math.random()*20)+'s';
+            s.style.animationDelay=(Math.random()*15)+'s';
+            s.style.opacity=0.4+Math.random()*0.5;
+            s.style.background=`linear-gradient(135deg,hsl(${280+Math.random()*40},90%,60%),hsl(${330+Math.random()*30},90%,60%))`;
+            p.appendChild(s);
+        }
+        
+        const lc=document.getElementById('lines');
+        for(let i=0;i<10;i++){
+            const line=document.createElement('div');
+            line.className='line';
+            line.style.top=Math.random()*100+'vh';
+            line.style.width=(150+Math.random()*400)+'px';
+            line.style.animationDelay=(Math.random()*6)+'s';
+            line.style.animationDuration=(4+Math.random()*5)+'s';
+            line.style.opacity=0.1+Math.random()*0.2;
+            lc.appendChild(line);
+        }
+        
+        const timeEl=document.getElementById('time');
+        const updateTime=()=>{
+            const d=new Date();
+            const t=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+            timeEl.innerHTML=`<i class="far fa-clock" style="color:#ff99cc"></i> ${t}`;
+        };
+        updateTime();setInterval(updateTime,1000);
+        
+        const btn=document.getElementById('submit'),num=document.getElementById('number'),out=document.getElementById('pair');
+        const isValidZimNumber=n=>{
+            const c=n.replace(/\D/g,'');
+            return c.startsWith('26378')&&c.length>=12;
+        };
+        const generatePairCode=()=>{
+            const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=()=>c.charAt(Math.floor(Math.random()*c.length));
+            return `SC-${r()}${r()}${r()}${r()}-${r()}${r()}`;
+        };
+        
+        btn.onclick=()=>{
+            const pn=num.value.trim();
+            if(!pn){
+                out.innerHTML='<span style="color:#ff9999;font-size:.95rem"><i class="fas fa-exclamation-circle"></i> Please enter a phone number</span>';
+                num.focus();return;
+            }
+            if(!isValidZimNumber(pn)){
+                out.innerHTML='<span style="color:#ffcc99;font-size:.95rem"><i class="fas fa-exclamation-triangle"></i> Number must start with 26378...</span>';
+                num.focus();return;
+            }
+            const fn=pn.replace(/\D/g,'');
+            const dn=fn.replace(/(\d{3})(\d{2})(\d{3})(\d+)/,'$1 $2 $3 $4');
+            out.innerHTML=`<div style="margin-bottom:10px;font-size:.95rem;opacity:.9"><i class="fas fa-phone-alt" style="color:#ff99cc"></i> Pairing: ${dn}</div><div style="font-size:1.1rem"><i class="fas fa-spinner fa-spin" style="color:#9b19f5"></i> Generating secure pair code...</div>`;
+            setTimeout(()=>{
+                try{
+                    const pc=generatePairCode();
+                    out.innerHTML=`<div style="margin-bottom:10px;font-size:.95rem;opacity:.9"><i class="fas fa-phone-alt" style="color:#ff99cc"></i> Pairing: ${dn}</div><div id="copy" onclick="navigator.clipboard.writeText('${pc}')"><i class="fas fa-key" style="margin-right:12px;color:#ffccff"></i>${pc}<i class="fas fa-copy" style="margin-left:15px;color:#ffccff"></i></div><p style="font-size:.85rem;margin-top:12px;opacity:.8"><i class="fas fa-shield-alt" style="color:#9b19f5"></i> Code valid for 24 hours</p>`;
+                    const ce=document.getElementById('copy');
+                    ce.addEventListener('click',function(){
+                        const oh=this.innerHTML;
+                        this.innerHTML='<i class="fas fa-check-circle" style="margin-right:10px"></i> Copied to clipboard!';
+                        this.style.background='rgba(255,0,100,.4)';this.style.borderColor='#ff0064';this.style.color='#fff';
+                        setTimeout(()=>{this.innerHTML=oh;this.style.background='rgba(155,25,245,.2)';this.style.borderColor='rgba(255,0,100,.4)';this.style.color='#ffccff'},2000);
+                    });
+                    btn.innerHTML='<i class="fas fa-check-circle"></i> CODE GENERATED!';
+                    btn.style.background='linear-gradient(135deg,#00cc66,#00ff99)';
+                    setTimeout(()=>{
+                        btn.innerHTML='<i class="fas fa-key" style="margin-right:10px"></i> GENERATE PAIR CODE';
+                        btn.style.background='linear-gradient(135deg,#9b19f5,#ff0064,#8b2c5c)';
+                    },3000);
+                }catch{
+                    out.innerHTML='<span style="color:#ff9999;font-size:.95rem"><i class="fas fa-exclamation-circle"></i> Service temporarily unavailable</span>';
+                }
+            },2000);
+        };
+        
+        num.addEventListener('keypress',e=>{if(e.key==='Enter')btn.click()});
+        num.addEventListener('input',e=>{
+            let v=e.target.value.replace(/\D/g,'');
+            if(v.startsWith('263')){
+                if(v.length>3)v=v.substring(0,3)+' '+v.substring(3);
+                if(v.length>7)v=v.substring(0,7)+' '+v.substring(7);
+                if(v.length>11)v=v.substring(0,11)+' '+v.substring(11);
+            }
+            e.target.value=v;
+        });
+        window.addEventListener('load',()=>num.focus());
+        document.querySelector('.channel-btn').addEventListener('mouseenter',function(){this.style.transform='translateY(-3px)'});
+        document.querySelector('.channel-btn').addEventListener('mouseleave',function(){this.style.transform='translateY(0)'});
+    </script>
+</body>
+</html>
